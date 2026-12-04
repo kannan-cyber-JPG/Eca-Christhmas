@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Friend Draw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@500&display=swap">
+<style>
+html, body { margin: 0; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Layout: one narrow column; sign in with admission number, then a paper gift tag on a string reveals the friend. */
+:root {
+  --bg: #eef3f1;
+  --surface: #ffffff;
+  --ink: #17302a;
+  --muted: #5b6f69;
+  --line: #d3dfdb;
+  --pine: #1f5c4a;
+  --pine-ink: #ffffff;
+  --berry: #b3263e;
+  --tag: #fbf6ea;
+  --tag-ink: #2a2418;
+  --string: #b3263e;
+  --snow: rgba(31, 92, 74, .08);
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1c19; --surface: #162723; --ink: #e6efec; --muted: #9db2ab; --line: #2a3f3a;
+    --pine: #5fbf9c; --pine-ink: #0b1a16; --berry: #f07088; --tag: #efe6cf; --tag-ink: #2a2418;
+    --string: #f07088; --snow: rgba(230, 239, 236, .06); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1c19; --surface: #162723; --ink: #e6efec; --muted: #9db2ab; --line: #2a3f3a;
+  --pine: #5fbf9c; --pine-ink: #0b1a16; --berry: #f07088; --tag: #efe6cf; --tag-ink: #2a2418;
+  --string: #f07088; --snow: rgba(230, 239, 236, .06); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg);
+  background-image: radial-gradient(var(--snow) 1.5px, transparent 1.6px), radial-gradient(var(--snow) 1px, transparent 1.1px);
+  background-size: 38px 38px, 23px 23px;
+  background-position: 0 0, 11px 17px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding-block: 32px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 24px;
+}
+header { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--berry); font-weight: 700; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 7vw, 2.8rem); line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+.lede { margin: 0; color: var(--muted); max-width: 52ch; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; margin: 0; }
+label { font-weight: 700; font-size: 14px; display: block; margin-bottom: 6px; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+input {
+  width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+}
+#adm { font-family: var(--font-mono); font-size: 1.25rem; letter-spacing: .12em; }
+button { font: inherit; font-weight: 700; cursor: pointer; border-radius: 10px; border: 1px solid transparent; padding: 12px 18px; }
+button:disabled { opacity: .55; cursor: wait; }
+.primary { background: var(--berry); color: #fff; }
+.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+.ghost:hover { border-color: var(--pine); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--berry); outline-offset: 2px; }
+.signin { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.signin > div { flex: 1 1 220px; min-width: 0; }
+.msg { font-size: 14px; margin: 0; min-height: 1.4em; }
+.msg.err { color: var(--berry); font-weight: 500; }
+
+.who { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
+.who-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--pine); color: var(--pine-ink); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; flex: none; }
+.who small { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+.who strong { font-size: 1.1rem; overflow-wrap: anywhere; }
+
+.stage { display: flex; justify-content: center; }
+.tagwrap { display: flex; flex-direction: column; align-items: center; transform-origin: top center; width: 100%; }
+.string { width: 2px; height: 46px; background: var(--string); }
+.tag {
+  position: relative; width: min(320px, 100%); background: var(--tag); color: var(--tag-ink);
+  padding: 46px 26px 28px; text-align: center;
+  clip-path: polygon(50% 0, 100% 16%, 100% 100%, 0 100%, 0 16%);
+  border-radius: 0 0 10px 10px;
+}
+.tag::before { content: ""; position: absolute; top: 18px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 2px #b3263e; }
+.tag .to { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; opacity: .7; }
+.tag .name { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.7rem, 8vw, 2.4rem); line-height: 1.1; margin: 10px 0 12px; overflow-wrap: anywhere; color: #b3263e; text-wrap: balance; }
+.tag .note { font-size: 13px; opacity: .75; }
+.sealed .name { filter: blur(14px); user-select: none; }
+.swing { animation: swing 1.6s ease-out; }
+@keyframes swing { 0% { transform: rotate(-14deg); } 30% { transform: rotate(9deg); } 55% { transform: rotate(-5deg); } 78% { transform: rotate(2deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .swing { animation: none; } }
+.center { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+footer { font-size: 13px; color: var(--muted); text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.linkbtn { background: none; border: none; padding: 4px 8px; color: var(--muted); text-decoration: underline; font-weight: 500; font-size: 13px; }
+.linkbtn:hover { color: var(--ink); }
+.admin-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.badge { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--pine-ink); background: var(--pine); padding: 3px 8px; border-radius: 999px; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.facts div { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.facts dt { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.facts dd { margin: 2px 0 0; font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.block { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.block h3 { margin: 0; font-size: 1rem; }
+.confirm { background: var(--bg); border: 1px solid var(--berry); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.confirm p { margin: 0; font-size: 14px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 480px) { .row2 { grid-template-columns: 1fr; } }
+.msg.ok { color: var(--pine); font-weight: 500; }
+.dl { color: var(--berry); font-weight: 700; }
+
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.mono { font-family: var(--font-mono); font-size: 1.15rem; letter-spacing: .1em; }
+textarea { width: 100%; min-height: 180px; font: 14px/1.6 var(--font-mono); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical; }
+textarea:focus-visible { outline: 3px solid var(--berry); outline-offset: 2px; }
+.seg { display: flex; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; }
+.seg button { flex: 1 1 auto; background: transparent; color: var(--muted); padding: 8px 12px; font-size: 14px; border-radius: 9px; }
+.seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">ECE A &middot; Christmas 2026</span>
+    <h1>Christmas Friend Draw</h1>
+    <p class="lede">Everyone in the class has one secret Christmas friend. Sign in with your admission number and your own password to see yours.</p>
+  </header>
+
+  <section id="view-setup" class="panel" hidden>
+    <h2>This site isn't connected yet</h2>
+    <p class="hint">The organizer still needs to paste the Firebase settings into this page. If you're a student, check back soon.</p>
+  </section>
+
+  <section id="view-loading" class="panel">
+    <p class="msg">Loading…</p>
+  </section>
+
+  <!-- Student sign in / create password -->
+  <section id="view-signin" class="panel" aria-labelledby="signin-h" hidden>
+    <div class="seg" role="tablist" aria-label="Sign in options">
+      <button type="button" role="tab" id="tab-in" aria-selected="true">Sign in</button>
+      <button type="button" role="tab" id="tab-new" aria-selected="false">First time? Create password</button>
+    </div>
+    <h2 id="signin-h">Sign in</h2>
+    <form id="signin-form" class="stack" novalidate>
+      <div>
+        <label for="adm">Admission number</label>
+        <input id="adm" class="mono" inputmode="numeric" autocomplete="username" spellcheck="false" placeholder="e.g. 16XXX">
+      </div>
+      <div>
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password">
+      </div>
+      <div id="pw2-row" hidden>
+        <label for="pw2">Type the password again</label>
+        <input id="pw2" type="password" autocomplete="new-password">
+        <p class="hint" style="margin-top:6px">At least 6 characters. Pick something only you know, and remember it: you'll need it every time.</p>
+      </div>
+      <div><button class="primary" type="submit" id="signin-btn">Sign in</button></div>
+    </form>
+    <p id="signin-msg" class="msg" role="status"></p>
+    <p class="hint">Forgot your password? Ask the class admin to reset it.</p>
+  </section>
+
+  <!-- Student result -->
+  <section id="view-me" class="panel" aria-labelledby="me-h" hidden>
+    <h2 id="me-h" class="who">
+      <span class="who-name">
+        <span class="avatar" id="avatar" aria-hidden="true"></span>
+        <span><small>Signed in as</small><strong id="me-name"></strong></span>
+      </span>
+      <button class="ghost" type="button" id="signout">Sign out</button>
+    </h2>
+    <div id="me-wait" hidden>
+      <p class="msg">The draw hasn't happened yet. Your password is saved, so come back after the admin makes the draw.</p>
+    </div>
+    <div id="me-result">
+      <div class="stage">
+        <div class="tagwrap" id="tagwrap">
+          <div class="string"></div>
+          <div class="tag sealed" id="tag">
+            <div class="to">Your Christmas friend is</div>
+            <div class="name" id="friend" aria-hidden="true">Sealed</div>
+            <div class="note" id="tag-note">Make sure nobody is looking at your screen.</div>
+          </div>
+        </div>
+      </div>
+      <div class="center" style="margin-top:16px">
+        <button class="primary" type="button" id="reveal">Reveal my Christmas friend</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admin sign in -->
+  <section id="view-admin-login" class="panel" aria-labelledby="al-h" hidden>
+    <div class="admin-head">
+      <h2 id="al-h">Admin</h2>
+      <button class="ghost" type="button" id="admin-back">Back to student sign in</button>
+    </div>
+    <form id="admin-form" class="signin" novalidate>
+      <div>
+        <label for="admin-pw">Admin password</label>
+        <input id="admin-pw" type="password" autocomplete="current-password">
+      </div>
+      <button class="primary" type="submit" id="admin-btn">Log in</button>
+    </form>
+    <p id="al-msg" class="msg" role="status"></p>
+  </section>
+
+  <!-- Admin panel -->
+  <section id="view-admin" class="panel" aria-labelledby="admin-h" hidden>
+    <div class="admin-head">
+      <h2 id="admin-h">Admin</h2>
+      <button class="ghost" type="button" id="admin-logout">Log out</button>
+    </div>
+    <dl class="facts">
+      <div><dt>Students</dt><dd id="a-count">0</dd></div>
+      <div><dt>Current draw</dt><dd id="a-when">None yet</dd></div>
+    </dl>
+
+    <div class="block">
+      <h3>Reshuffle Christmas friends</h3>
+      <p class="hint">Makes a brand-new random draw for the whole class. Nobody gets themselves. You won't see who got whom.</p>
+      <div><button class="primary" type="button" id="reshuffle">Reshuffle everyone</button></div>
+      <div class="confirm" id="reshuffle-confirm" hidden>
+        <p><strong>Every student gets a new Christmas friend.</strong> Anyone who already looked will see a different name next time. Tell the class after you reshuffle.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap">
+          <button class="primary" type="button" id="reshuffle-yes">Yes, reshuffle</button>
+          <button class="ghost" type="button" id="reshuffle-no">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Class list</h3>
+      <p class="hint">One student per line: name, then a comma, then admission number. Only numbers on this list can create a password. After changing the list, reshuffle so new students are included.</p>
+      <label for="roster" class="sr-only">Class list</label>
+      <textarea id="roster" spellcheck="false" placeholder="Aadisankar S, 16652"></textarea>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+        <button class="ghost" type="button" id="roster-save">Save class list</button>
+        <span class="hint" id="roster-count"></span>
+      </div>
+    </div>
+    <p id="admin-msg" class="msg" role="status"></p>
+  </section>
+
+  <footer>
+    <span>Keep it a secret until the gift exchange.</span>
+    <span id="drawn-at"></span>
+    <button class="linkbtn" type="button" id="admin-open">Admin</button>
+  </footer>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// =====================  SETTINGS: paste your Firebase config here  =====================
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA-_TiJhWKDB5ttuARIBHkUmuIhyldH-oo",
+  authDomain: "ece-xmas.firebaseapp.com",
+  projectId: "ece-xmas",
+  storageBucket: "ece-xmas.firebasestorage.app",
+  messagingSenderId: "201376983430",
+  appId: "1:201376983430:web:62bad97a6411982d3a6407"
+};
+var ADMIN_EMAIL = "admin@ecea-xmas.example";   // the admin user you add in Firebase Authentication
+var STUDENT_DOMAIN = "ecea-xmas.example";      // must match firestore.rules
+// =======================================================================================
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var VIEWS = ["view-setup", "view-loading", "view-signin", "view-me", "view-admin-login", "view-admin"];
+  function show(v) { VIEWS.forEach(function (x) { $(x).hidden = x !== v; }); $("admin-open").hidden = v === "view-admin" || v === "view-admin-login" || v === "view-setup"; }
+  function msg(el, text, kind) { el.className = "msg" + (kind ? " " + kind : ""); el.textContent = text; }
+  function fmtDate(v) {
+    try { var d = v && v.toDate ? v.toDate() : new Date(v); return d.toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; }
+  }
+  function initials(n) { return n.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase(); }
+  function emailFor(adm) { return "s" + adm + "@" + STUDENT_DOMAIN; }
+  function admFrom(email) { var m = /^s(\d+)@/.exec(email || ""); return m ? m[1] : null; }
+
+  if (!window.firebase || /^PASTE/.test(FIREBASE_CONFIG.apiKey)) { show("view-setup"); return; }
+
+  firebase.initializeApp(FIREBASE_CONFIG);
+  var auth = firebase.auth(), db = firebase.firestore();
+  // Sign-in lasts only while this tab is open, so a shared phone doesn't stay signed in.
+  auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(function () {});
+
+  db.collection("meta").doc("draw").get().then(function (s) {
+    if (s.exists && s.data().drawnAt) $("drawn-at").textContent = "Draw made " + fmtDate(s.data().drawnAt);
+  }).catch(function () {});
+
+  // ---------- student sign in / create ----------
+  var mode = "in";
+  function setMode(m) {
+    mode = m;
+    $("tab-in").setAttribute("aria-selected", m === "in"); $("tab-new").setAttribute("aria-selected", m === "new");
+    $("pw2-row").hidden = m !== "new";
+    $("signin-h").textContent = m === "in" ? "Sign in" : "Create your password";
+    $("signin-btn").textContent = m === "in" ? "Sign in" : "Create password";
+    $("pw").setAttribute("autocomplete", m === "in" ? "current-password" : "new-password");
+    msg($("signin-msg"), "");
+  }
+  $("tab-in").addEventListener("click", function () { setMode("in"); });
+  $("tab-new").addEventListener("click", function () { setMode("new"); });
+
+  function authError(e) {
+    var c = (e && e.code) || "";
+    if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return "Admission number or password is wrong. First time here? Use “Create password”.";
+    if (/email-already-in-use/.test(c)) return "This admission number already has a password. Use “Sign in”. If you didn't create it, tell the admin.";
+    if (/weak-password/.test(c)) return "That password is too short. Use at least 6 characters.";
+    if (/too-many-requests/.test(c)) return "Too many tries. Wait a few minutes and try again.";
+    if (/network/.test(c)) return "No internet connection. Check your connection and try again.";
+    return "Something went wrong (" + (c || "unknown") + "). Try again.";
+  }
+
+  var busy = false;
+  $("signin-form").addEventListener("submit", async function (e) {
+    e.preventDefault(); if (busy) return;
+    var out = $("signin-msg"), adm = $("adm").value.replace(/\D/g, ""), pw = $("pw").value;
+    if (!adm) return msg(out, "Enter your admission number.", "err");
+    if (!pw) return msg(out, "Enter your password.", "err");
+    busy = true; $("signin-btn").disabled = true; msg(out, mode === "in" ? "Signing in…" : "Creating your password…");
+    try {
+      if (mode === "new") {
+        if (pw.length < 6) throw { code: "weak-password" };
+        if (pw !== $("pw2").value) { msg(out, "The two passwords don't match.", "err"); return; }
+        var v = await db.collection("valid").doc(adm).get();
+        if (!v.exists) { msg(out, "That admission number isn't on the ECE A list. Check the number, or ask the admin.", "err"); return; }
+        await auth.createUserWithEmailAndPassword(emailFor(adm), pw);
+      } else {
+        await auth.signInWithEmailAndPassword(emailFor(adm), pw);
+      }
+      $("pw").value = ""; $("pw2").value = ""; msg(out, "");
+    } catch (err) { msg(out, authError(err), "err"); }
+    finally { busy = false; $("signin-btn").disabled = false; }
+  });
+
+  // ---------- student result ----------
+  var me = null;
+  async function loadStudent(user) {
+    var adm = admFrom(user.email);
+    show("view-loading");
+    try {
+      var s = await db.collection("friends").doc(adm).get();
+      if (s.exists) { me = s.data(); }
+      else {
+        var v = await db.collection("valid").doc(adm).get();
+        if (!v.exists) { await auth.signOut(); msg($("signin-msg"), "That admission number isn't on the ECE A list anymore. Ask the admin.", "err"); return; }
+        me = { me: (v.data() && v.data().name) || ("Admission no. " + adm), friend: null };
+      }
+    } catch (e) { await auth.signOut(); msg($("signin-msg"), "Couldn't load your result. Try again.", "err"); return; }
+    $("me-name").textContent = me.me; $("avatar").textContent = initials(me.me);
+    $("me-wait").hidden = !!me.friend; $("me-result").hidden = !me.friend;
+    $("tag").classList.add("sealed"); $("friend").textContent = "Sealed"; $("friend").setAttribute("aria-hidden", "true");
+    $("tag-note").textContent = "Make sure nobody is looking at your screen."; $("reveal").hidden = false;
+    show("view-me");
+  }
+  $("reveal").addEventListener("click", function () {
+    if (!me || !me.friend) return;
+    $("friend").textContent = me.friend; $("friend").removeAttribute("aria-hidden");
+    $("tag").classList.remove("sealed"); $("tag-note").textContent = "Get them something nice. Keep it a secret!";
+    this.hidden = true;
+    var w = $("tagwrap"); w.classList.remove("swing"); void w.offsetWidth; w.classList.add("swing");
+  });
+  $("signout").addEventListener("click", function () { me = null; $("friend").textContent = "Sealed"; auth.signOut(); });
+
+  // ---------- admin ----------
+  $("admin-open").addEventListener("click", function () { show("view-admin-login"); msg($("al-msg"), ""); $("admin-pw").focus(); });
+  $("admin-back").addEventListener("click", function () { show("view-signin"); });
+  $("admin-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var pw = $("admin-pw").value; if (!pw) return msg($("al-msg"), "Enter the admin password.", "err");
+    $("admin-btn").disabled = true; msg($("al-msg"), "Logging in…");
+    try { await auth.signInWithEmailAndPassword(ADMIN_EMAIL, pw); $("admin-pw").value = ""; }
+    catch (err) { msg($("al-msg"), /invalid-credential|wrong-password|user-not-found|invalid-login/.test(err.code || "") ? "Wrong admin password." : authError(err), "err"); }
+    finally { $("admin-btn").disabled = false; }
+  });
+  $("admin-logout").addEventListener("click", function () { auth.signOut(); });
+
+  var roster = [];   // [{name, adm}]
+  var aMsg = $("admin-msg");
+  function parseRoster(text) {
+    var list = [], seen = {}, bad = [];
+    text.split(/\n/).forEach(function (line, i) {
+      line = line.trim(); if (!line) return;
+      var m = /^(.*?)[,\t]\s*(\d{3,})\s*$/.exec(line);
+      if (!m || !m[1].trim()) { bad.push(i + 1); return; }
+      var adm = m[2]; if (seen[adm]) { bad.push(i + 1); return; }
+      seen[adm] = 1; list.push({ name: m[1].trim().replace(/\s+/g, " "), adm: adm });
+    });
+    return { list: list, bad: bad };
+  }
+  function rosterText(list) { return list.map(function (s) { return s.name + ", " + s.adm; }).join("\n"); }
+  $("roster").addEventListener("input", function () { var p = parseRoster(this.value); $("roster-count").textContent = p.list.length + " students" + (p.bad.length ? " · check line " + p.bad.join(", ") : ""); });
+
+  async function loadAdmin() {
+    show("view-loading");
+    try {
+      var r = await db.collection("admin").doc("roster").get();
+      roster = r.exists ? (r.data().students || []) : [];
+      var d = await db.collection("meta").doc("draw").get();
+      $("a-when").textContent = d.exists && d.data().drawnAt ? fmtDate(d.data().drawnAt) : "None yet";
+    } catch (e) { msg(aMsg, "Couldn't load admin data. Check the Firestore rules are published.", "err"); }
+    $("roster").value = rosterText(roster); $("a-count").textContent = roster.length;
+    $("roster").dispatchEvent(new Event("input"));
+    show("view-admin");
+    if (!roster.length) msg(aMsg, "Paste the class list below and save it to get started.");
+  }
+
+  async function commit(ops) { // ops: [{ref, data|null}] in chunks of 400
+    for (var i = 0; i < ops.length; i += 400) {
+      var b = db.batch();
+      ops.slice(i, i + 400).forEach(function (o) { o.data === null ? b.delete(o.ref) : b.set(o.ref, o.data); });
+      await b.commit();
+    }
+  }
+
+  $("roster-save").addEventListener("click", async function () {
+    var p = parseRoster($("roster").value);
+    if (p.bad.length) return msg(aMsg, "Fix line " + p.bad.join(", ") + ": each line needs a name, a comma and an admission number, with no repeated numbers.", "err");
+    if (p.list.length < 3) return msg(aMsg, "The class list needs at least 3 students.", "err");
+    this.disabled = true; msg(aMsg, "Saving class list…");
+    try {
+      var keep = {}; p.list.forEach(function (s) { keep[s.adm] = 1; });
+      var ops = [{ ref: db.collection("admin").doc("roster"), data: { students: p.list } }];
+      p.list.forEach(function (s) { ops.push({ ref: db.collection("valid").doc(s.adm), data: { name: s.name } }); });
+      roster.forEach(function (s) { if (!keep[s.adm]) { ops.push({ ref: db.collection("valid").doc(s.adm), data: null }); ops.push({ ref: db.collection("friends").doc(s.adm), data: null }); } });
+      await commit(ops);
+      roster = p.list; $("a-count").textContent = roster.length;
+      msg(aMsg, "Class list saved: " + roster.length + " students. Reshuffle so the draw matches the new list.", "ok");
+    } catch (e) { msg(aMsg, "Couldn't save the class list (" + (e.code || "error") + ").", "err"); }
+    this.disabled = false;
+  });
+
+  function shuffled(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var r = new Uint32Array(1); crypto.getRandomValues(r); var j = r[0] % (i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  $("reshuffle").addEventListener("click", function () {
+    if (roster.length < 3) return msg(aMsg, "Save a class list of at least 3 students first.", "err");
+    $("reshuffle-confirm").hidden = false; this.hidden = true; msg(aMsg, "");
+  });
+  $("reshuffle-no").addEventListener("click", function () { $("reshuffle-confirm").hidden = true; $("reshuffle").hidden = false; });
+  $("reshuffle-yes").addEventListener("click", async function () {
+    this.disabled = true; msg(aMsg, "Drawing…");
+    try {
+      var order = shuffled(roster), now = firebase.firestore.FieldValue.serverTimestamp(), ops = [];
+      order.forEach(function (s, i) { ops.push({ ref: db.collection("friends").doc(s.adm), data: { me: s.name, friend: order[(i + 1) % order.length].name, drawnAt: now } }); });
+      ops.push({ ref: db.collection("meta").doc("draw"), data: { drawnAt: now, count: order.length } });
+      await commit(ops);
+      var when = fmtDate(new Date());
+      $("a-when").textContent = when; $("drawn-at").textContent = "Draw made " + when;
+      msg(aMsg, "New draw saved for " + order.length + " students.", "ok");
+    } catch (e) { msg(aMsg, "The draw wasn't saved (" + (e.code || "error") + "). Try again.", "err"); }
+    this.disabled = false; $("reshuffle-confirm").hidden = true; $("reshuffle").hidden = false;
+  });
+
+  // ---------- who is signed in ----------
+  auth.onAuthStateChanged(function (user) {
+    if (!user) { me = null; show("view-signin"); return; }
+    if ((user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase()) loadAdmin();
+    else if (admFrom(user.email)) loadStudent(user);
+    else auth.signOut();
+  });
+})();
+</script>
+
+</body>
+</html>
